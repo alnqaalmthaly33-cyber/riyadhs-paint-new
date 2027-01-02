@@ -9,46 +9,42 @@ declare global {
   }
 }
 
-const PIXEL_ID = 'DCS3V43C77U0G7I7VPR0'; // TikTok Pixel ID من TikTok Events Manager
-const TRACKING_ENABLED = PIXEL_ID !== '';
-const firedEvents = new Set<string>();
+const PIXEL_ID: string = 'DCS3V43C77U0G7I7VPR0'; // TikTok Pixel ID من TikTok Events Manager
+const TRACKING_ENABLED = PIXEL_ID.length > 0;
 
-function fireOnce(key: string, fn: () => void) {
-  if (firedEvents.has(key)) return;
-  firedEvents.add(key);
-  fn();
-}
-
-/** PageView: once per page route, fires on both pages, mobile + desktop */
+/** PageView: يُرسل عند فتح كل صفحة (الرئيسية / خدماتنا) */
 export function trackPageView(route: string) {
-  fireOnce(`PageView:${route}`, () => {
-    if (!TRACKING_ENABLED) return;
-    window.ttq?.page();
-  });
+  if (!TRACKING_ENABLED) return;
+  window.ttq?.page();
 }
 
-/** Contact: fires on call or WhatsApp clicks, once per contact type */
+/**
+ * Contact: حدث قياسي في تيك توك — الضغط على الاتصال أو الواتساب.
+ * يُرسل عند كل ضغطة (بدون منع تكرار) حتى تُحسب كل محاولة تواصل.
+ */
 export function trackContact(method: 'call' | 'whatsapp') {
-  fireOnce(`Contact:${method}`, () => {
-    if (!TRACKING_ENABLED) return;
-    window.ttq?.track('Contact', { method });
-  });
+  if (!TRACKING_ENABLED) return;
+  window.ttq?.track('Contact', { method });
 }
 
-/** SubmitForm: fires when the quote form is submitted */
+/**
+ * SubmitForm: حدث قياسي في تيك توك — إرسال نموذج طلب السعر.
+ * يُرسل عند كل إرسال ناجح للفورم مع نوع الخدمة المختارة.
+ */
 export function trackSubmitForm(serviceType: string) {
-  fireOnce('SubmitForm', () => {
-    if (!TRACKING_ENABLED) return;
-    window.ttq?.track('SubmitForm', { service_type: serviceType });
-  });
+  if (!TRACKING_ENABLED) return;
+  window.ttq?.track('SubmitForm', { service_type: serviceType });
 }
 
-/** Lead: fires when the customer completes the quote request */
+/**
+ * Lead / CompletePayment: حدث التحويل الرئيسي لحملات المبيعات.
+ * يُطلق عند إرسال الفورم وتحويل العميل إلى واتساب — وهو الحدث الذي
+ * ستختاره كهدف تحويل (Conversion) عند إنشاء حملة المبيعات في تيك توك.
+ */
 export function trackLead(serviceType: string) {
-  fireOnce('Lead', () => {
-    if (!TRACKING_ENABLED) return;
-    window.ttq?.track('Lead', { service_type: serviceType });
-  });
+  if (!TRACKING_ENABLED) return;
+  window.ttq?.track('Lead', { service_type: serviceType });
+  window.ttq?.track('CompletePayment', { service_type: serviceType });
 }
 
 export { TRACKING_ENABLED, PIXEL_ID };
