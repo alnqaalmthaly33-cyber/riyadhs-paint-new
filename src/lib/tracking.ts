@@ -9,7 +9,7 @@ declare global {
   }
 }
 
-const PIXEL_ID = ''; // ضع رقم TikTok Pixel ID هنا بعد الحصول عليه من TikTok Events Manager
+const PIXEL_ID = 'DCS3V43C77U0G7I7VPR0'; // TikTok Pixel ID من TikTok Events Manager
 const TRACKING_ENABLED = PIXEL_ID !== '';
 const firedEvents = new Set<string>();
 
